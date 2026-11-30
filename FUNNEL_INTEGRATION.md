@@ -13,8 +13,8 @@ codebase.
 ## TL;DR
 
 1. The funnel→Shuffull hand-off record and the genre-inference engine were extracted out of
-   `Shuffull.Site` into a standalone library, **`Shuffull.Metadata`** (net8.0, 3 NuGet deps only). It
-   builds with no dependency on Shuffull.Site, so the funnel can reference it without pulling in the app.
+   `Shuffull.Site` (now `Shuffull.Api`) into a standalone library, **`Shuffull.Metadata`** (net8.0, 3 NuGet deps
+   only). It builds with no dependency on Shuffull.Api, so the funnel can reference it without pulling in the app.
 2. Replace the funnel's hand-copied `SongExportDetails` record with the canonical
    **`Shuffull.Metadata.Contracts.SongImportDetails`**. The two were identical by hand; now there is one
    definition both sides share so they can't drift.
@@ -52,7 +52,9 @@ So the genre engine has no reason to be private and is fine to share. The safe d
 Nothing flows back into the funnel; `Shuffull.Metadata` never references Shuffull.Api or the funnel. The
 two still don't reference each other's code. At runtime they talk through the import (see
 [Drop mechanics](#drop-mechanics)) and a few HTTP poll-and-ack queues on the API (ratings, replacements,
-[song requests](#song-requests)), and either side runs without the other.
+[song requests](#song-requests)). The one direct call goes the other way: Shuffull searches the source through the
+producer (`GET api/source-search`, see [Song requests](#song-requests)). Either side runs without the other; search
+is just unavailable while the producer is down.
 
 ---
 
@@ -396,7 +398,9 @@ consumption work.
 
 A user can ask for a song the library doesn't have. These types, in `Shuffull.Metadata.Contracts` (and the enum in
 `Shuffull.Metadata.Enums`), are what Shuffull and the producer exchange for it. They follow the house pattern: a durable
-request row on Shuffull's side, which the producer polls and acks. No name mentions a provider; where a name needs
+request row on Shuffull's side, which the producer polls and acks. Search is the exception: Shuffull calls the
+producer directly at `GET api/source-search?q=&limit=`, authenticated with the shared key in the `X-Search-Key` header,
+and gets `SourceSearchResultDto`s back. No name mentions a provider; where a name needs
 one, it says "source" or "external".
 
 | Type | Direction | What it is |
