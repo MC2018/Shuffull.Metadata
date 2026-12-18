@@ -375,9 +375,10 @@ var subGenreNamesForChosenMains = genres.MainGenres
 These feed `GenerateMainGenresRequest.MainGenres` and `GenerateSubGenresRequest.SubGenres` in the
 [reference orchestration](#reference-orchestration) above.
 
-**How Shuffull uses it:** Shuffull seeds its `Genres` table from a local `genres.json` file so a deployment
-can override the list. That file is now *seeded from* `GenresFile.CanonicalJson` on first run (an existing
-file is left untouched), so a fresh Shuffull starts with the identical vocabulary. Changing the canonical
+**How Shuffull uses it:** Shuffull seeds its `Genres` table from the canonical list plus a local `genres.json`
+file, so a deployment can add genres but not remove canonical ones. That file is *seeded from*
+`GenresFile.CanonicalJson` on first run (an existing file is left untouched), and the startup import reads the
+canonical list alongside it, so a genre added here reaches a running deployment on its next start. Changing the canonical
 list = editing `Resources/genres.json` in `Shuffull.Metadata` and bumping the version both sides consume.
 
 ---
